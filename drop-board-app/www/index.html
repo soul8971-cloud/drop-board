@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>핫템언제?</title>
+<meta name="claude:search" content="핫템언제?는 포켓몬, 치이카와, 애니메이션 굿즈의 12월 발매·팝업스토어 일정을 날짜순으로 모은 페이지입니다. 분야별로 걸러 보고, 어디서 어떻게 사는지 확인하고, 관심 항목을 저장할 수 있습니다. 드롭 캘린더, 팝업 일정표의 데모 버전입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#12171f;--mute:#5d6877;--line:#d5dce6;--acc:#2447ff;--acc-ink:#fff;--hot:#ff5a1f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1218;--card:#171d27;--ink:#eef2f8;--mute:#9aa6b8;--line:#283142;--acc:#7b93ff;--acc-ink:#0e1218;--hot:#ff8a57}}
+:root[data-theme="dark"]{--bg:#0e1218;--card:#171d27;--ink:#eef2f8;--mute:#9aa6b8;--line:#283142;--acc:#7b93ff;--acc-ink:#0e1218;--hot:#ff8a57}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.55}
+main{max-width:680px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:clamp(34px,9vw,52px);font-weight:900;letter-spacing:-.03em;line-height:1.05;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:46ch}
+.bar{display:flex;gap:8px;margin-bottom:26px;flex-wrap:wrap}
+.chip{font:inherit;font-weight:700;font-size:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:focus-visible,.save:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.day{display:grid;grid-template-columns:76px 1fr;gap:14px;margin-bottom:22px}
+.date{position:sticky;top:12px;align-self:start;text-align:center}
+.num{font-size:54px;font-weight:900;line-height:1;letter-spacing:-.04em}
+.num.w{font-size:22px;letter-spacing:-.02em;line-height:1.2}
+.wk{font-size:13px;color:var(--mute);font-weight:500}
+.dd{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;background:var(--hot);color:#fff;border-radius:6px;padding:1px 8px}
+.items{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.cat{font-size:12px;font-weight:700;color:var(--acc);margin-bottom:2px}
+.name{font-weight:700;font-size:17px;line-height:1.35;margin:0}
+.price{font-weight:900;font-size:15px;color:var(--acc);margin-top:2px}
+.save{font:inherit;font-size:22px;line-height:1;background:none;border:0;cursor:pointer;color:var(--mute);padding:4px}
+.save[aria-pressed="true"]{color:var(--hot)}
+dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+dt{color:var(--mute)}dd{margin:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--hot);margin-bottom:4px}
+.empty{padding:36px 12px;text-align:center;color:var(--mute)}
+.note{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+@media (max-width:420px){.day{grid-template-columns:60px 1fr}.num{font-size:42px}.num.w{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+<h1>핫템언제?</h1>
+<p class="sub">포켓몬, 치이카와, 애니 굿즈가 언제 풀리고 어디서 어떻게 사는지 한눈에 보여줘요. 마음에 드는 건 ★로 저장하세요.</p>
+<div class="bar" id="bar">
+  <button class="chip" data-cat="all" aria-pressed="true">전체</button>
+  <button class="chip" data-cat="pokemon" aria-pressed="false">포켓몬</button>
+  <button class="chip" data-cat="chiikawa" aria-pressed="false">치이카와</button>
+  <button class="chip" data-cat="anime" aria-pressed="false">애니 굿즈</button>
+  <button class="chip" data-cat="fav" aria-pressed="false">★ 관심만</button>
+</div>
+<div id="list"></div>
+<p class="note">구매 전 공식 예약·판매 페이지에서 꼭 확인하세요. 팝업과 매장 정보는 언론 보도 기준이며 변경될 수 있습니다. 이 페이지는 데모 버전입니다.</p>
+</main>
+<script>
+var CATS={pokemon:"포켓몬",chiikawa:"치이카와",anime:"애니 굿즈"};
+var DATA=[
+{c:"chiikawa",d:"2026-12-10",n:"치이카와 해피밀 (한국맥도날드)",w:"전국 맥도날드 매장",h:"일반 해피밀은 오전 10시 30분~다음 날 오전 4시, 맥모닝 해피밀은 오전 4시~10시 30분에 판매합니다. 장난감은 매장별 재고에 따라 일찍 소진될 수 있습니다. 10일과 17일 두 차례에 걸쳐 피규어 8종이 나온다는 정보는 커뮤니티 소문이라 공식 확인이 필요합니다.",t:"한국 첫 출시"},
+{c:"chiikawa",d:"2026-11-27",e:"2027-01-10",n:"치이카와 클리닉 팝업스토어",w:"더현대 서울 5층 웨이브서울",h:"100% 사전예약제(팝콘D플레이). 2차 예약은 12/7에 열렸고 12/11~1/10 입장분입니다. 잔여 회차는 예약 페이지에서 확인하세요. 첫 회차는 오전 10시 30분, 이후 30분 간격이며 10분 늦으면 취소될 수 있습니다.",t:"병원 콘셉트 신작 굿즈"},
+{c:"chiikawa",d:"2026-02-19",perm:1,n:"치이카와샵 (용산 아이파크몰 상설 매장)",w:"용산 아이파크몰",h:"인기 굿즈는 1인 구매 제한과 품절이 잦습니다. 방문 전 예약·웨이팅 운영 여부를 확인하세요. (10월 말 기준 정보)"},
+{c:"anime",d:"2026-10-30",perm:1,n:"애니메이트·대원샵 (부산 롯데백화점)",w:"부산 롯데백화점 내 매장",h:"상시 매장입니다. 판매 상품은 약 4만 개로 보도됐고, 재고와 구매 조건은 매장에서 확인하세요.",t:"10월 말 오픈"},
+{c:"pokemon",d:"2026-12-16",n:"포켓몬 카드 게임 Pocket 신규 확장팩 “Legend of the Silver Ocean”",w:"포켓몬 카드 게임 Pocket 앱",h:"한국 시간 오전 10시부터 순차 적용됩니다. 대여 덱 3종도 함께 제공됩니다.",t:"루기아 테마"},
+{c:"chiikawa",d:"2026-12-19",n:"ちいかわぽけっと 공식 굿즈 5탄 (일본)",w:"일본 공식 온라인 스토어, 도쿄 세이부 이케부쿠로 팝업(12/19~1/17)",h:"온라인 판매는 일본 시간 오전 11시에 시작합니다. 일본 현지 판매처입니다.",t:"일본 발매"},
+{c:"pokemon",d:"",n:"포켓몬 화석박물관 특별전",w:"국립광주과학관",h:"세부 일정과 예매는 국립광주과학관 공식 채널에서 추후 안내됩니다.",t:"12월 개막 예정 · 한국 최초 · 내년 여름까지"}
+];
+var favs={},cat="all";
+try{favs=JSON.parse(localStorage.getItem("favs2")||"{}")}catch(e){favs={}}
+function save(){try{localStorage.setItem("favs2",JSON.stringify(favs))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function md(s){var d=pd(s);return (d.getMonth()+1)+"/"+d.getDate()}
+function card(o){
+  var x=o.x,on=!!favs[o.i],per="";
+  if(x.perm)per="상설";else if(x.e&&x.d)per=md(x.d)+" ~ "+md(x.e);
+  return '<article class="card">'+(x.t?'<div class="tag">'+esc(x.t)+'</div>':'')+
+  '<div class="top"><div><div class="cat">'+CATS[x.c]+'</div><h2 class="name">'+esc(x.n)+'</h2>'+(x.p?'<div class="price">'+esc(x.p)+'</div>':'')+'</div>'+
+  '<button class="save" data-i="'+o.i+'" aria-pressed="'+on+'" aria-label="관심 제품으로 저장">'+(on?'★':'☆')+'</button></div>'+
+  '<dl>'+(per?'<dt>기간</dt><dd>'+per+'</dd>':'')+'<dt>어디서</dt><dd>'+esc(x.w)+'</dd><dt>어떻게</dt><dd>'+esc(x.h)+'</dd></dl></article>';
+}
+function render(){
+  var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var on=[],tbd=[],groups={},keys=[];
+  DATA.forEach(function(x,i){
+    if(cat==="fav"){if(!favs[i])return}else if(cat!=="all"&&x.c!==cat)return;
+    var o={x:x,i:i};
+    if(!x.d){tbd.push(o);return}
+    var s=pd(x.d);
+    if(s<today){
+      if(x.perm||(x.e&&pd(x.e)>=today))on.push(o);
+      return;
+    }
+    if(!groups[x.d]){groups[x.d]=[];keys.push(x.d)}
+    groups[x.d].push(o);
+  });
+  var html="";
+  if(on.length)html+='<section class="day"><div class="date"><div class="num w">진행 중</div></div><div class="items">'+on.map(card).join("")+'</div></section>';
+  keys.sort().forEach(function(k){
+    var dt=pd(k),diff=Math.round((dt-today)/864e5);
+    var dd=diff===0?"오늘":diff===1?"내일":"D-"+diff;
+    var wk=["일","월","화","수","목","금","토"][dt.getDay()];
+    html+='<section class="day"><div class="date"><div class="num">'+dt.getDate()+'</div><div class="wk">'+(dt.getMonth()+1)+'월 '+wk+'요일</div><span class="dd">'+dd+'</span></div><div class="items">'+groups[k].map(card).join("")+'</div></section>';
+  });
+  if(tbd.length)html+='<section class="day"><div class="date"><div class="num w">날짜 미정</div></div><div class="items">'+tbd.map(card).join("")+'</div></section>';
+  document.getElementById("list").innerHTML=html||'<div class="empty">'+(cat==="fav"?'저장한 항목이 없습니다. 다른 분야에서 ☆를 눌러 저장하세요.':'예정된 항목이 없습니다.')+'</div>';
+}
+document.getElementById("list").addEventListener("click",function(e){
+  var b=e.target.closest(".save");if(!b)return;
+  var i=b.getAttribute("data-i");
+  if(favs[i])delete favs[i];else favs[i]=1;
+  save();render();
+});
+document.getElementById("bar").addEventListener("click",function(e){
+  var b=e.target.closest(".chip");if(!b)return;
+  cat=b.getAttribute("data-cat");
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(c){c.setAttribute("aria-pressed",c===b)});
+  render();
+});
+render();
+</script>
+</body>
+</html>
