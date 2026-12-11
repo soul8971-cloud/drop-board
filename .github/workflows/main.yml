@@ -6,12 +6,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      CI: "true"
-    defaults:
-      run:
-        working-directory: drop-board-app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,14 +15,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: npm install --no-audit --no-fund
+      - run: npm install
       - run: npx cap add android
       - run: npx @capacitor/assets generate --android
         continue-on-error: true
       - run: npx cap sync android
-      - run: ./gradlew assembleDebug --no-daemon
-        working-directory: drop-board-app/android
+      - run: ./gradlew assembleDebug
+        working-directory: android
       - uses: actions/upload-artifact@v4
         with:
-          name: hipcal-apk
-          path: drop-board-app/android/app/build/outputs/apk/debug/app-debug.apk
+          name: drop-board-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
